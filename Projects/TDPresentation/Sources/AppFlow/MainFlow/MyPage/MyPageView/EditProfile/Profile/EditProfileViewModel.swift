@@ -68,9 +68,7 @@ final class EditProfileViewModel: BaseViewModel {
             
             // 프로필 이미지를 수정한 경우에만 업데이트 수행
             if isProfileImageUpdated, let profileImage {
-                let fileName = UUID().uuidString + ".jpg"
-                let image: (fileName: String, imageData: Data)? = (fileName: fileName, imageData: profileImage)
-                try await updateProfileImageUseCase.execute(image: image)
+                try await updateProfileImageUseCase.execute(image: ImageUpload(jpegData: profileImage))
             }
             
             output.send(.updatedProfile)

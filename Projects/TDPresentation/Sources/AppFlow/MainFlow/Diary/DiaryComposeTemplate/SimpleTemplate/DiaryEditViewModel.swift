@@ -111,7 +111,7 @@ final class SimpleDiaryViewModel: BaseViewModel {
         do {
             setTitleIfNeeded()
             let diary = createDiaryObject()
-            let image = images.map { ("\(UUID().uuidString).jpg", $0) }
+            let image = images.map(ImageUpload.init(jpegData:))
             try await createDiaryUseCase.execute(diary: diary, image: image)
             output.send(.savedDiary)
         } catch {

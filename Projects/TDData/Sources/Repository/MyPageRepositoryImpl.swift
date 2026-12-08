@@ -18,12 +18,10 @@ public struct MyPageRepositoryImpl: MyPageRepository {
         try await service.updateNickname(nickname: nickname)
     }
     
-    public func updateProfileImage(image: (fileName: String, imageData: Data)?) async throws {
+    public func updateProfileImage(image: ImageUpload?) async throws {
         var imageUrl: String?
         if let image {
-            let urls = try await awsService.requestPresignedUrl(fileName: image.fileName)
-            try await awsService.requestUploadImage(url: urls.presignedUrl, data: image.imageData)
-            imageUrl = urls.fileUrl.absoluteString
+            imageUrl = try await awsService.uploadImage(image)
         }
         
         try await service.updateProfileImage(url: imageUrl)

@@ -92,7 +92,7 @@ final class WriteDiaryViewModel: BaseViewModel {
                 diaryImageUrls: nil,
                 diaryKeywords: selectedKeyword.map { DiaryKeyword(id: $0.id, keywordName: $0.name) }
             )
-            let image = images.map { ("\(UUID().uuidString).jpg", $0) }
+            let image = images.map(ImageUpload.init(jpegData:))
             try await createDiaryUseCase.execute(diary: diary, image: image)
             output.send(.success)
         } catch {

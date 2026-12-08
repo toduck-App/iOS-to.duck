@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol UpdatePostUseCase{
-    func execute(prevPost: Post, updatePost: Post, image: [(fileName: String, imageData: Data)]?) async throws
+    func execute(prevPost: Post, updatePost: Post, image: [ImageUpload]?) async throws
 }
 public final class UpdatePostUseCaseImpl: UpdatePostUseCase {
     private let repository: SocialRepository
@@ -10,7 +10,7 @@ public final class UpdatePostUseCaseImpl: UpdatePostUseCase {
         self.repository = repository
     }
     
-    public func execute(prevPost: Post, updatePost: Post, image: [(fileName: String, imageData: Data)]?) async throws  {
+    public func execute(prevPost: Post, updatePost: Post, image: [ImageUpload]?) async throws  {
         return try await repository.updatePost(prevPost: prevPost, updatePost: updatePost, image: image)
     }
 }

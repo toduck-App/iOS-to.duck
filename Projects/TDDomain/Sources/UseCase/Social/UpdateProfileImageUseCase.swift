@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol UpdateProfileImageUseCase {
-    func execute(image: (fileName: String, imageData: Data)?) async throws
+    func execute(image: ImageUpload?) async throws
 }
 
 public final class UpdateProfileImageUseCaseImpl: UpdateProfileImageUseCase {
@@ -11,7 +11,7 @@ public final class UpdateProfileImageUseCaseImpl: UpdateProfileImageUseCase {
         self.repository = repository
     }
 
-    public func execute(image: (fileName: String, imageData: Data)?) async throws {
+    public func execute(image: ImageUpload?) async throws {
         try await repository.updateProfileImage(image: image)
     }
 }
