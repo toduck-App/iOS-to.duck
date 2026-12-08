@@ -31,12 +31,12 @@ public protocol SocialRepository {
 
     /// 새로운 게시글을 생성합니다.
     func createPost(post: Post,
-                    image: [(fileName: String, imageData: Data)]?) async throws -> Int
+                    image: [ImageUpload]?) async throws -> Int
 
     /// 기존 게시글을 업데이트합니다.
     func updatePost(prevPost: Post,
                     updatePost: Post,
-                    image: [(fileName: String, imageData: Data)]?) async throws
+                    image: [ImageUpload]?) async throws
 
     /// 게시글을 삭제합니다.
     func deletePost(postID: Post.ID) async throws
@@ -52,7 +52,7 @@ public protocol SocialRepository {
     func createComment(postID: Post.ID,
                        parentId: Comment.ID?,
                        content: String,
-                       image: (fileName: String, imageData: Data)?) async throws -> Comment.ID
+                       image: ImageUpload?) async throws -> Comment.ID
 
     /// 댓글을 삭제합니다.
     func deleteComment(postID: Post.ID, commentID: Comment.ID) async throws

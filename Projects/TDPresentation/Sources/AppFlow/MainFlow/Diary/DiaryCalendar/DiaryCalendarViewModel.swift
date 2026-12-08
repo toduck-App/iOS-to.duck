@@ -82,7 +82,7 @@ final class DiaryCalendarViewModel: BaseViewModel {
                 return
             }
             
-            let newImageTuples = images.map { ("\(UUID().uuidString).jpg", $0) }
+            let newImages = images.map(ImageUpload.init(jpegData:))
             
             let updatedDiary = Diary(
                 id: currentDiary.id,
@@ -93,7 +93,7 @@ final class DiaryCalendarViewModel: BaseViewModel {
                 diaryImageUrls: currentDiary.diaryImageUrls
             )
             
-            try await updateDiaryUseCase.execute(isChangeEmotion: false, diary: updatedDiary, image: newImageTuples)
+            try await updateDiaryUseCase.execute(isChangeEmotion: false, diary: updatedDiary, image: newImages)
             output.send(.setImage)
         } catch {
             output.send(.failureAPI(error.localizedDescription))

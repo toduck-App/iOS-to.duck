@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol CreateDiaryUseCase {
-    func execute(diary: Diary, image: [(fileName: String, imageData: Data)]?) async throws
+    func execute(diary: Diary, image: [ImageUpload]?) async throws
 }
 
 final class CreateDiaryUseCaseImpl: CreateDiaryUseCase {
@@ -13,7 +13,7 @@ final class CreateDiaryUseCaseImpl: CreateDiaryUseCase {
 
     func execute(
         diary: Diary,
-        image: [(fileName: String, imageData: Data)]?
+        image: [ImageUpload]?
     ) async throws {
         try await repository.createDiary(diary: diary, image: image)
     }

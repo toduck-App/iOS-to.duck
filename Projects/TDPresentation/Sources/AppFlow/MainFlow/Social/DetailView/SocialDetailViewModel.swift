@@ -206,8 +206,7 @@ private extension SocialDetailViewModel {
     // MARK: - Create Comment
     private func registerComment(content: String) async {
         do {
-            let image: (fileName: String, imageData: Data)? =
-                registerImage.map { (fileName: "\(UUID().uuidString).jpg", imageData: $0) }
+            let image = registerImage.map(ImageUpload.init(jpegData:))
 
             let newID = try await createCommentUseCase.execute(
                 postID: postID,

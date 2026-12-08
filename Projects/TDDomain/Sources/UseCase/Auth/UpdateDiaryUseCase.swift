@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol UpdateDiaryUseCase {
-    func execute(isChangeEmotion: Bool, diary: Diary, image: [(fileName: String, imageData: Data)]?) async throws
+    func execute(isChangeEmotion: Bool, diary: Diary, image: [ImageUpload]?) async throws
 }
 
 public final class UpdateDiaryUseCaseImpl: UpdateDiaryUseCase {
@@ -14,7 +14,7 @@ public final class UpdateDiaryUseCaseImpl: UpdateDiaryUseCase {
     public func execute(
         isChangeEmotion: Bool,
         diary: Diary,
-        image: [(fileName: String, imageData: Data)]?
+        image: [ImageUpload]?
     ) async throws {
         try await repository.updateDiary(isChangeEmotion: isChangeEmotion, diary: diary, image: image)
     }

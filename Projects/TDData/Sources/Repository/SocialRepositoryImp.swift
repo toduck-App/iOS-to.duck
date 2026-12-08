@@ -105,17 +105,9 @@ public final class SocialRepositoryImp: SocialRepository {
 
     public func createPost(
         post: Post,
-        image: [(fileName: String, imageData: Data)]?
+        image: [ImageUpload]?
     ) async throws -> Int {
-        var imageUrls: [String] = []
-
-        if let image {
-            for (fileName, data) in image {
-                let urls = try await awsService.requestPresignedUrl(fileName: fileName)
-                try await awsService.requestUploadImage(url: urls.presignedUrl, data: data)
-                imageUrls.append(urls.fileUrl.absoluteString)
-            }
-        }
+        let imageUrls = try await awsService.uploadImages(image ?? [])
 
         let requestDTO = TDPostCreateRequestDTO(
             title: post.titleText,
@@ -141,7 +133,7 @@ public final class SocialRepositoryImp: SocialRepository {
     public func updatePost(
         prevPost: Post,
         updatePost: Post,
-        image: [(fileName: String, imageData: Data)]?
+        image: [ImageUpload]?
     ) async throws {
         let isChangeTitle = prevPost.titleText != updatePost.titleText
         let isChangeRoutine = prevPost.routine?.id != updatePost.routine?.id
@@ -149,16 +141,8 @@ public final class SocialRepositoryImp: SocialRepository {
         let isChangeCategory = prevPost.category != updatePost.category
         let isChangeImage = image != nil
 
-        var imageUrls: [String] = []
+        let imageUrls = try await awsService.uploadImages(image ?? [])
         var updatePost = updatePost
-
-        if isChangeImage, let image {
-            for (fileName, data) in image {
-                let urls = try await awsService.requestPresignedUrl(fileName: fileName)
-                try await awsService.requestUploadImage(url: urls.presignedUrl, data: data)
-                imageUrls.append(urls.fileUrl.absoluteString)
-            }
-        }
 
         let requestDTO = TDPostUpdateRequestDTO(
             id: prevPost.id,
@@ -224,15 +208,13 @@ public final class SocialRepositoryImp: SocialRepository {
         postID: Post.ID,
         parentId: Comment.ID?,
         content: String,
-        image: (fileName: String, imageData: Data)?
+        image: ImageUpload?
     ) async throws -> Comment.ID {
         let rollback = await performOptimisticCommentAdjust(postID: postID, delta: +1)
         do {
             var imageUrl: String?
             if let image {
-                let urls = try await awsService.requestPresignedUrl(fileName: image.fileName)
-                try await awsService.requestUploadImage(url: urls.presignedUrl, data: image.imageData)
-                imageUrl = urls.fileUrl.absoluteString
+                imageUrl = try await awsService.uploadImage(image)
             }
 
             let newID = try await socialService.requestCreateComment(

@@ -102,7 +102,7 @@ extension SocialCreatorViewModel {
             category: category
         )
 
-        let image = images.map { ("\(UUID().uuidString).jpg", $0) }
+        let image = images.map(ImageUpload.init(jpegData:))
         do {
             let socialId = try await createPostUseCase.execute(
                 post: post,
@@ -133,7 +133,7 @@ extension SocialCreatorViewModel {
             guard let prevPost else { return }
             let imageList =
                 isChangeImage
-                ? images.map { ("\(UUID().uuidString).jpg", $0) } : nil
+                ? images.map(ImageUpload.init(jpegData:)) : nil
             let updatePost = Post(
                 id: prevPost.id,
                 user: prevPost.user,

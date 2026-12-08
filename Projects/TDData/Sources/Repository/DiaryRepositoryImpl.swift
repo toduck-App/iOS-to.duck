@@ -12,15 +12,8 @@ public final class DiaryRepositoryImpl: DiaryRepository {
         self.awsService = awsService
     }
     
-    public func createDiary(diary: Diary, image: [(fileName: String, imageData: Data)]?) async throws {
-        var imageUrls: [String] = []
-        if let image {
-            for (fileName, imageData) in image {
-                let urls = try await awsService.requestPresignedUrl(fileName: fileName)
-                try await awsService.requestUploadImage(url: urls.presignedUrl, data: imageData)
-                imageUrls.append(urls.fileUrl.absoluteString)
-            }
-        }
+    public func createDiary(diary: Diary, image: [ImageUpload]?) async throws {
+        let imageUrls = try await awsService.uploadImages(image ?? [])
         
         var diaryRequestDTO = DiaryPostRequestDTO(diary: diary)
         diaryRequestDTO.diaryImageUrls = imageUrls
@@ -41,15 +34,9 @@ public final class DiaryRepositoryImpl: DiaryRepository {
         return response.convertToDiaryList()
     }
     
-    public func updateDiary(isChangeEmotion: Bool, diary: TDDomain.Diary, image: [(fileName: String, imageData: Data)]?) async throws {
+    public func updateDiary(isChangeEmotion: Bool, diary: TDDomain.Diary, image: [ImageUpload]?) async throws {
         var imageUrls: [String] = diary.diaryImageUrls ?? []
-        if let image {
-            for (fileName, imageData) in image {
-                let urls = try await awsService.requestPresignedUrl(fileName: fileName)
-                try await awsService.requestUploadImage(url: urls.presignedUrl, data: imageData)
-                imageUrls.append(urls.fileUrl.absoluteString)
-            }
-        }
+        imageUrls += try await awsService.uploadImages(image ?? [])
         
         var patchRequestDTO = DiaryPatchRequestDTO(isChangeEmotion: isChangeEmotion, diary: diary)
         patchRequestDTO.diaryImageUrls = imageUrls
